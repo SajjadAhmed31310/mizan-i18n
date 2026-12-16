@@ -1,5 +1,29 @@
 [
   {
+    "repo": "ente-io/ente",
+    "sha": "2f31317d34281f2d78352fc574b5ad1b38714a05",
+    "folder": "mobile/packages/strings/lib/l10n/arb",
+    "locale": "ar",
+    "format": "arb",
+    "files": [
+      {
+        "entries": 2319,
+        "sha256": "50d4056fff06369fadac3d9064bb82302e07f3038b40b113fec38a551725fafb"
+      },
+      {
+        "entries": 1382,
+        "sha256": "cd17f8a78db808c81c8706115e36b89f2598eb52456747519161400ffeb0840a"
+      }
+    ],
+    "errors": 945,
+    "warnings": 20,
+    "byRule": {
+      "missing": 937,
+      "icu-plural-fallback": 20,
+      "icu-arguments": 8
+    }
+  },
+  {
     "repo": "immich-app/immich",
     "sha": "25b561540c6e9f0c698cce90ebe3ee924af534eb",
     "folder": "i18n",

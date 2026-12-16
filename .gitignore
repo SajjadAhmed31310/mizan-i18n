@@ -4,3 +4,4 @@ report.html
 _site/
 *.tgz
 *.tsbuildinfo
+portable/

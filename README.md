@@ -1,6 +1,6 @@
 # Mizan · ميزان
 
-**Catch Arabic localization mistakes that a key-by-key diff misses.** Compare an English JSON catalog with its Arabic translation, follow a missing argument to its plural branch, and see which text a count selects.
+**Catch Arabic localization mistakes that a key-by-key diff misses.** Compare an English JSON or Flutter ARB catalog with its Arabic translation, follow a missing argument to its plural branch, and see which text a count selects.
 
 [**Open the translation lab**](https://sajjadahmed31310.github.io/mizan-i18n/) · [**جرّب المختبر بالعربية**](https://sajjadahmed31310.github.io/mizan-i18n/#ar) · [الدليل العربي](README.ar.md) · [Field checks](docs/field-checks.md)
 
@@ -14,6 +14,8 @@ Try **3** in the ICU example. The phrase says “٣ رسائل” and loses the 
 The lab runs locally in your browser. Drop in two JSON files or paste text, choose a format and click a finding to select the relevant text. **Download offline lab** saves a self-contained copy. The page includes no analytics, remote fonts or catalog uploads.
 
 ## Quick start
+
+[Download the portable release](https://github.com/SajjadAhmed31310/mizan-i18n/releases/download/v0.3.0/mizan-0.3.0-portable.zip), extract it and open `mizan.html`. For a terminal check with Node already installed, run `node mizan.cjs en.json ar.json`.
 
 Node.js 20.10+ with full Arabic ICU data. For new installations, use Node 22 or 24. Commands below run in the project root.
 
@@ -31,6 +33,7 @@ The first pair passes. The second deliberately produces four errors, two warning
 | --- | --- | --- |
 | `--format plain` (default) | Nested strings, arrays and plural objects | Named variables, Mustache-like placeholders, numbered and ordered printf arguments |
 | `--format i18next` | JSON v4 suffixes such as `cart_one` and `cart_other` | Arabic cardinal and ordinal families, implicit counts for zero, one and two |
+| `--format arb` | Flutter ARB messages with optional metadata | ICU branches, explicit placeholder type conflicts, orphan metadata and locale hints |
 | `--format icu` or `--icu` | ICU MessageFormat strings | Nested select and plural branches, exact cases, offsets, argument types and rich-text tags |
 
 Every mode checks duplicate keys, missing or empty translations, mismatched structures and directional controls. Locations use JSON Pointer paths, one-based lines and UTF-16 columns. Missing keys point to the nearest parent in the Arabic file and include a second source location in JSON.
@@ -90,6 +93,7 @@ Use `inspect` on raw strings for duplicate detection and file positions. Parsed 
 - ICU mode treats angle brackets as rich text and ignores format styles and the pound sign when comparing arguments. Repeated equivalent selectors are paired in appearance order. The preview shows the first top-level cardinal selector per string and retains nested runtime expressions.
 - Plain mode supports common placeholders rather than a full printf or template grammar. Plural objects with only category names, including `one` and `other`, are treated as cardinal groups.
 - i18next grouping uses the default underscore separator. English families must have both `_one` and `_other`. Custom separators and legacy numeric suffixes are outside scope.
+- ARB mode checks the ICU-style subset of Flutter messages. It ignores descriptive metadata and treats angle brackets as text. The selector count can be implicit for zero, one and two. Run Flutter's own localization generator as well for Dart identifiers, configured escaping and custom formats.
 - Supply strict JSON objects with strings, nested objects and lists. Numbers, nulls and metadata in source catalogs should be extracted before checking.
 
 ## Development
@@ -97,8 +101,8 @@ Use `inspect` on raw strings for duplicate detection and file positions. Parsed 
 ~~~sh
 npm test
 npm run check:examples
-npm run build
+npm run build:portable
 npm run check:public
 ~~~
 
-The build writes one file to `_site/index.html`. The optional public check downloads six pinned JSON files from GitHub and validates hashes and findings across 8,607 string values. [Method and caveats](docs/field-checks.md) · [Contribution guide](CONTRIBUTING.md) · [MIT license](LICENSE)
+The portable build writes the browser lab to `_site/index.html` and a self-contained kit to `portable/`. The optional public check downloads eight pinned JSON and ARB files from GitHub and validates hashes and findings across 12,308 messages. [Method and caveats](docs/field-checks.md) · [Contribution guide](CONTRIBUTING.md) · [MIT license](LICENSE)

@@ -2,6 +2,23 @@ import en from '../demo.en.json' with { type: 'json' }
 import ar from '../demo.ar.json' with { type: 'json' }
 
 export const examples = {
+  arb: {
+    en: {
+      '@@locale': 'en',
+      photos: '{n, plural, one{{n} photo by {name}} other{{n} photos by {name}}}',
+      '@photos': { placeholders: { n: { type: 'int' }, name: { type: 'String' } } }
+    },
+    ar: {
+      '@@locale': 'ar_IQ',
+      photos: '{n, plural, one{صورة من {name}} two{صورتان} other{{n} صورة من {name}}}',
+      '@photos': { placeholders: { n: { type: 'String' } } }
+    },
+    fixed: {
+      '@@locale': 'ar_IQ',
+      photos: '{n, plural, zero{لا صور من {name}} one{صورة من {name}} two{صورتان من {name}} few{{n} صور من {name}} many{{n} صورة من {name}} other{{n} صورة من {name}}}',
+      '@photos': { placeholders: { n: { type: 'int' } } }
+    }
+  },
   icu: {
     en, ar,
     fixed: {

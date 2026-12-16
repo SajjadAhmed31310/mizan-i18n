@@ -1,4 +1,4 @@
-export type Format = 'plain' | 'i18next' | 'icu'
+export type Format = 'plain' | 'i18next' | 'icu' | 'arb'
 export type Catalog = { [key: string]: string | Catalog | CatalogArray }
 export type CatalogArray = Array<string | Catalog | CatalogArray>
 export interface Options {
@@ -16,6 +16,7 @@ export interface Location {
   length: number
 }
 export type Rule =
+  | 'arb-type' | 'arb-locale' | 'arb-orphan'
   | 'duplicate-key' | 'missing' | 'extra' | 'expected-string' | 'expected-array'
   | 'expected-object' | 'empty' | 'placeholder' | 'bidi-pair' | 'bidi-override'
   | 'missing-plural' | 'icu-syntax' | 'icu-arguments' | 'icu-plural-fallback'

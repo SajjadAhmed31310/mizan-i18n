@@ -3,8 +3,8 @@ import { object, pointer, readCatalog } from './catalog.js'
 import { forms, pluralObject, suffixGroups } from './plural.js'
 import { compareTokens } from './tokens.js'
 
-export const formats = ['plain', 'icu', 'i18next']
-const warnings = new Set(['extra', 'icu-extra-case', 'icu-plural-fallback', 'bidi-override'])
+export const formats = ['plain', 'icu', 'i18next', 'arb']
+const warnings = new Set(['extra', 'icu-extra-case', 'icu-plural-fallback', 'bidi-override', 'arb-locale', 'arb-orphan'])
 
 // Strict editorial pairing: embeddings should be closed explicitly inside isolates.
 function unpaired(text) {
@@ -38,8 +38,8 @@ function run(source, target, options, catalogs) {
     if (typeof a === 'string') {
       if (typeof b !== 'string') return report(path, 'expected-string')
       if (a.trim() && !b.trim()) report(path, 'empty')
-      if (format === 'icu') {
-        compareICU(a, b, (code, info, offset) => report(path, code, info, offset))
+      if (format === 'icu' || format === 'arb') {
+        compareICU(a, b, (code, info, offset) => report(path, code, info, offset), format)
       } else {
         const diff = compareTokens(a, b, implicitCount)
         if (diff) report(path, 'placeholder', diff)
@@ -78,7 +78,7 @@ function run(source, target, options, catalogs) {
         visit(value, b[key], child, format === 'i18next' && ['zero','one','two'].includes(category))
       }
     }
-    if (pluralObject(a)) family('', forms)
+    if (format !== 'arb' && pluralObject(a)) family('', forms)
     if (format === 'i18next') {
       for (const [stem, required] of suffixGroups(a)) family(stem, required)
     }
@@ -93,7 +93,34 @@ function run(source, target, options, catalogs) {
       if (!used.has(key)) report(pointer(path, key), 'extra')
     }
   }
-  visit(source, target, '')
+  if (format === 'arb') {
+    for (const [side, catalog, language] of [['source', source, 'en'], ['translation', target, 'ar']]) {
+      if (Object.hasOwn(catalog, '@@locale') &&
+          String(catalog['@@locale']).split(/[-_]/)[0].toLowerCase() !== language) {
+        report('/@@locale', 'arb-locale', {side, expected: [language], actual: [String(catalog['@@locale'])]})
+      }
+      for (const key of Object.keys(catalog)) {
+        if (key.startsWith('@') && !key.startsWith('@@') && !Object.hasOwn(catalog, key.slice(1))) {
+          report(pointer('',key), 'arb-orphan', {side})
+        }
+      }
+    }
+    for (const key of Object.keys(source)) {
+      if (!key.startsWith('@') || key.startsWith('@@') || !Object.hasOwn(target,key)) continue
+      const left = source[key]?.placeholders, right = target[key]?.placeholders
+      if (!object(left) || !object(right)) continue
+      for (const name of Object.keys(left)) {
+        if (!Object.hasOwn(right,name)) continue
+        const a = left[name]?.type, b = right[name]?.type
+        if (a && b && a !== b) {
+          const at = pointer(pointer('',key) + '/placeholders',name) + '/type'
+          report(at,'arb-type',{ expected:[String(a)],actual:[String(b)] })
+        }
+      }
+    }
+    const messages = data => Object.fromEntries(Object.entries(data).filter(([key]) => !key.startsWith('@')))
+    visit(messages(source),messages(target),'')
+  } else visit(source, target, '')
   return issues
 }
 

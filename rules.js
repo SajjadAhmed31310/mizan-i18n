@@ -1,5 +1,8 @@
 // [English title, English guidance, Arabic title, Arabic guidance]
 const copy = {
+  'arb-locale': ['Unexpected ARB locale', 'Check the language in @@locale against the file role.', 'لغة ملف ARB غير متوقّعة', 'راجع لغة الملف في الحقل @@locale.'],
+  'arb-type': ['ARB parameter type changed', 'Match the placeholder type declared in the source metadata.', 'اختلاف نوع متغيّر ARB', 'طابق نوع المتغيّر مع تعريفه في الملف الأصلي.'],
+  'arb-orphan': ['Metadata without a message', 'Check that the @key entry has a matching message.', 'وصف دون رسالة', 'تحقق من وجود رسالة تطابق مفتاح الوصف.'],
   'duplicate-key': ['Duplicate key', 'Keep a single value. JSON readers usually keep only the last definition.', 'مفتاح مكرّر', 'احتفظ بتعريف واحد. تقرأ معظم الأدوات القيمة الأخيرة فقط.'],
   missing: ['Missing translation', 'Add the missing key at the indicated parent.', 'ترجمة ناقصة', 'أضف المفتاح الناقص داخل المجموعة المشار إليها.'],
   extra: ['Extra key', 'Check if the key is still used before removing it.', 'مفتاح إضافي', 'تحقق من استعمال المفتاح قبل حذفه.'],

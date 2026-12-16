@@ -8,7 +8,7 @@ import { annotation } from './annotation.js'
 
 const usage = [
   'mizan [options] en.json ar.json',
-  '  --format plain|icu|i18next  Select the message syntax (default plain)',
+  '  --format plain|icu|i18next|arb  Select the message syntax (default plain)',
   '  --icu                       Alias for --format icu',
   '  --json                      Print a JSON array of findings',
   '  --github                    Emit GitHub Actions annotations',

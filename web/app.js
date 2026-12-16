@@ -7,13 +7,13 @@ import { previews } from './preview.js'
 const $ = id => document.getElementById(id)
 const labels = {
   title: ['Arabic translation lab', 'مختبر الترجمة العربية'],
-  intro: ['Paste or drop two JSON catalogs. Review changes as you type.', 'الصق ملفّي JSON أو اسحبهما إلى المحررين. تتحدّث النتائج أثناء الكتابة.'],
+  intro: ['Paste or drop JSON or ARB files. Review changes as you type.', 'اسحب ملفات JSON أو ARB إلى المحررين، أو الصق النص ليبدأ الفحص.'],
   reset: ['Load example', 'تحميل مثال'],
   source: ['Source', 'الأصل'], translation: ['Translation', 'الترجمة'],
   open: ['Open file', 'فتح ملف'], local: ['Your files stay in this browser.', 'ملفاتك تبقى داخل هذا المتصفح.'],
   fixed: ['Show corrected example', 'عرض المثال المصحح'],
   original: ['Show original example', 'عرض المثال الأصلي'],
-  save: ['Save Arabic JSON', 'تنزيل الترجمة'],
+  save: ['Save translation', 'تنزيل الترجمة'],
   findings: ['Findings', 'نتائج الفحص'], export: ['Report', 'تقرير'],
   all: ['All findings', 'جميع النتائج'], errors: ['Errors', 'الأخطاء'], warnings: ['Warnings', 'التنبيهات'],
   more: ['Show more', 'عرض المزيد'], preview: ['Plural explorer', 'صيغ العدد'],
@@ -182,7 +182,7 @@ function refresh() {
   notice('')
   const format = $('format').value
   const en = $('source').value, ar = $('translation').value
-  $('command').textContent = 'node cli.js --format ' + format + ' en.json ar.json'
+  $('command').textContent = 'node cli.js --format ' + format + (format === 'arb' ? ' app_en.arb app_ar.arb' : ' en.json ar.json')
   $('fixed').hidden = custom
   $('fixed').querySelector('span').textContent = t(corrected ? 'original' : 'fixed')
   $('save').hidden = !custom
@@ -244,6 +244,7 @@ for (const [side, pane, suffix] of [['source','enPane','Source'],['translation',
     if (!file) return
     try {
       box.value = await file.text()
+      if (file.name.toLowerCase().endsWith('.arb')) $('format').value = 'arb'
       custom = true
       refresh()
     } catch {
@@ -279,7 +280,7 @@ $('format').onchange = () => custom ? refresh() : example()
 $('query').oninput = $('filter').onchange = () => {limit = 30; renderFindings()}
 $('more').onclick = () => {limit += 30; renderFindings()}
 $('export').onclick = () => save('mizan-report.json',JSON.stringify(findings,null,2) + '\n')
-$('save').onclick = () => save('ar.json',$('translation').value)
+$('save').onclick = () => save($('format').value === 'arb' ? 'app_ar.arb' : 'ar.json',$('translation').value)
 $('group').onchange = renderSample
 $('language').onclick = () => {
   language = language === 'en' ? 'ar' : 'en'

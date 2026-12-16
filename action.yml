@@ -11,7 +11,7 @@ inputs:
     description: Path to the Arabic JSON catalog
     required: true
   format:
-    description: plain, i18next or icu
+    description: plain, i18next, icu or arb
     default: plain
   fail-on:
     description: Fail on error or warning

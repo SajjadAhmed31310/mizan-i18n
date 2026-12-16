@@ -5,11 +5,11 @@ const signature = n => [TYPE[n.type], n.value, n.pluralType, n.offset].join(':')
 const parameters = nodes => nodes.filter(n => n.type !== TYPE.literal && n.type !== TYPE.pound)
 const start = node => node.location.start.offset
 
-export function compareICU(source, translation, emit) {
+export function compareICU(source, translation, emit, format = 'icu') {
   const trees = []
   for (const [side, text] of [['source', source], ['translation', translation]]) {
     try {
-      trees.push(parse(text, { captureLocation: true }))
+      trees.push(parse(text, { captureLocation: true, ignoreTag: format === 'arb' }))
     } catch (error) {
       const position = error.location?.start
       emit('icu-syntax', { side, reason: error.message, position }, position?.offset)
@@ -17,8 +17,13 @@ export function compareICU(source, translation, emit) {
   }
   if (trees.length !== 2) return
 
-  function compare(a, b, branch, anchor) {
+  function compare(a, b, branch, anchor, impliedCount) {
     const left = parameters(a), right = parameters(b)
+    if (impliedCount) {
+      const isCount = n => n.type === TYPE.argument && n.value === impliedCount
+      const index = left.findIndex(isCount)
+      if (index >= 0 && !right.some(isCount)) left.splice(index, 1)
+    }
     const expected = left.map(signature).sort(), actual = right.map(signature).sort()
     if (expected.length !== actual.length || expected.some((s,i) => s !== actual[i])) {
       const mismatch = right.find(n => !expected.includes(signature(n)))
@@ -44,6 +49,10 @@ export function compareICU(source, translation, emit) {
           permitted.add(category)
         }
       }
+      // In Flutter ARB the selector variable itself is often interpolated.
+      // Zero, singular and dual wording can encode that count without a digit.
+      const implied = key => format === 'arb' && plural && node.pluralType === 'cardinal' &&
+        node.offset === 0 && ['zero','one','two','=0','=1','=2'].includes(key) ? node.value : undefined
       for (const key of required) {
         const path = [...next, key]
         if (!Object.hasOwn(target.options, key)) {
@@ -56,7 +65,7 @@ export function compareICU(source, translation, emit) {
         }
         const original = Object.hasOwn(node.options, key) ? node.options[key] : node.options.other
         const translated = target.options[key]
-        compare(original.value, translated.value, path, start(translated))
+        compare(original.value, translated.value, path, start(translated), implied(key))
       }
       for (const [key, option] of Object.entries(target.options)) {
         if (permitted.has(key)) continue
@@ -65,7 +74,7 @@ export function compareICU(source, translation, emit) {
           const sourceCategory = new Intl.PluralRules('en', { type: node.pluralType })
             .select(Number(key.slice(1)) - node.offset)
           const base = node.options[sourceCategory] ?? node.options.other
-          compare(base.value, option.value, path, start(option))
+          compare(base.value, option.value, path, start(option), implied(key))
         } else emit('icu-extra-case', { branch: path }, start(option))
       }
     }
