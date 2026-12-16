@@ -1,0 +1,77 @@
+[
+  {
+    "repo": "immich-app/immich",
+    "sha": "25b561540c6e9f0c698cce90ebe3ee924af534eb",
+    "folder": "i18n",
+    "locale": "ar",
+    "format": "icu",
+    "files": [
+      {
+        "entries": 2459,
+        "sha256": "e9eb891ec77403592ad5cbf6ab2637db0e7a133e251f3f22520a528665fbdcf5"
+      },
+      {
+        "entries": 2293,
+        "sha256": "ec66359f7a854ac5472be556139b49a069d72afcd70d319fab0371e8a8cb12c9"
+      }
+    ],
+    "errors": 173,
+    "warnings": 313,
+    "byRule": {
+      "icu-plural-fallback": 311,
+      "icu-arguments": 1,
+      "missing": 166,
+      "icu-syntax": 1,
+      "bidi-pair": 4,
+      "icu-missing-case": 1,
+      "icu-extra-case": 2
+    }
+  },
+  {
+    "repo": "excalidraw/excalidraw",
+    "sha": "0d0121807d4ba7ec50b87f70f2cfcb9dc8817a91",
+    "folder": "packages/excalidraw/locales",
+    "locale": "ar-SA",
+    "format": "plain",
+    "files": [
+      {
+        "entries": 671,
+        "sha256": "3a4eb26448ee0dc6b3fa85952b9da2aa5a3d3f3422e89c0772c222eab4fd6a4d"
+      },
+      {
+        "entries": 654,
+        "sha256": "99e538287e9fdfe4dcb881a74fd742c7818ecc9b13cbaa97c680abbc53264f04"
+      }
+    ],
+    "errors": 27,
+    "warnings": 2,
+    "byRule": {
+      "missing": 27,
+      "extra": 2
+    }
+  },
+  {
+    "repo": "louislam/uptime-kuma",
+    "sha": "43ee942d84296e34a64399821987b7abe77d9356",
+    "folder": "src/lang",
+    "locale": "ar",
+    "format": "plain",
+    "files": [
+      {
+        "entries": 1684,
+        "sha256": "5e84dd5f8c6ed1ef00a1e301fd2d97f87b3b60ca34c3c9e50e966d6e030dd45d"
+      },
+      {
+        "entries": 846,
+        "sha256": "8e39cde659d364fd5e375e53ae53ffa794d4047368eb0b626d4c288c1e2003ec"
+      }
+    ],
+    "errors": 877,
+    "warnings": 32,
+    "byRule": {
+      "missing": 870,
+      "placeholder": 7,
+      "extra": 32
+    }
+  }
+]

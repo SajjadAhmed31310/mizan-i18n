@@ -1,32 +1,78 @@
 #!/usr/bin/env node
-import {readFileSync, writeFileSync} from 'node:fs'
-import {audit} from './audit.js'
-import {html} from './report.js'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { parseArgs } from 'node:util'
+import { inspect, formats } from './audit.js'
+import { baseline, regressions } from './baseline.js'
+import { html } from './report.js'
+import { annotation } from './annotation.js'
 
-const args = process.argv.slice(2)
-const usage = 'Usage: mizan [--icu] [--json] [--html NEW_FILE] en.json ar.json'
-let json = false, icu = false, report
-try {
-  while (args[0]?.startsWith('--')) {
-    switch (args.shift()) {
-      case '--json': json = true; break
-      case '--icu': icu = true; break
-      case '--html': report = args.shift(); if (!report) throw Error(usage); break
-      case '--help': console.log(usage); process.exit(0)
-      default: throw Error(usage)
+const usage = [
+  'mizan [options] en.json ar.json',
+  '  --format plain|icu|i18next  Select the message syntax (default plain)',
+  '  --icu                       Alias for --format icu',
+  '  --json                      Print a JSON array of findings',
+  '  --github                    Emit GitHub Actions annotations',
+  '  --html FILE                 Save a new offline HTML report',
+  '  --fail-on error|warning     Default warning (all findings)',
+  '  --write-baseline FILE       Record current findings and exit 0',
+  '  --baseline FILE             Only show findings above this baseline',
+  '  --help                      Show this help'
+].join('\n')
+
+function run() {
+  const { values: opts, positionals: files } = parseArgs({
+    allowPositionals: true,
+    options: {
+      format: { type: 'string' }, icu: { type: 'boolean' },
+      json: { type: 'boolean' }, github: { type: 'boolean' }, html: { type: 'string' },
+      'fail-on': { type: 'string', default: 'warning' },
+      'write-baseline': { type: 'string' }, baseline: { type: 'string' },
+      help: { type: 'boolean', short: 'h' }
     }
+  })
+  if (opts.help) {
+    console.log(usage)
+    return 0
   }
-  if (args.length !== 2) throw Error(usage)
-  const catalogs = args.map(file => JSON.parse(readFileSync(file,'utf8').replace(/^\uFEFF/,'')))
-  const issues = audit(...catalogs,{icu})
-  if (report) writeFileSync(report,html(issues),{flag:'wx'})
-  if (json) console.log(JSON.stringify(issues,null,2))
+  const format = opts.format ?? (opts.icu ? 'icu' : 'plain')
+  if (files.length !== 2 || (opts.json && opts.github) || !formats.includes(format) || (opts.icu && format !== 'icu') ||
+      !['warning','error'].includes(opts['fail-on']) ||
+      (opts.baseline && opts['write-baseline']) ||
+      Object.values(opts).includes('')) throw new Error(usage)
+  const [source, translation] = files.map(file => readFileSync(file, 'utf8'))
+  let issues = inspect(source, translation, { format })
+  if (opts.baseline) {
+    const previous = JSON.parse(readFileSync(opts.baseline, 'utf8').replace(/^\uFEFF/, ''))
+    issues = regressions(issues, previous, format)
+  }
+  if (opts.html) writeFileSync(opts.html, html(issues), { flag: 'wx' })
+  if (opts['write-baseline']) {
+    const data = JSON.stringify(baseline(issues, format), null, 2) + '\n'
+    writeFileSync(opts['write-baseline'], data, { flag: 'wx' })
+  }
+  if (opts.json) console.log(JSON.stringify(issues, null, 2))
   else {
-    for (const {path,code,...info} of issues) console.log(code,JSON.stringify(path),JSON.stringify(info))
-    console.log(issues.length + ' issues')
+    for (const issue of issues) {
+      if (opts.github) {
+        console.log(annotation(issue, files))
+        continue
+      }
+      const { path, code, severity, location, ...details } = issue
+      const { side, line, column } = location
+      const file = files[side === 'source' ? 0 : 1]
+      console.log(JSON.stringify(file) + ':' + line + ':' + column, severity,
+        code, JSON.stringify(path), JSON.stringify(details))
+    }
+    const errors = issues.filter(i => i.severity === 'error').length
+    console.log(errors + ' errors, ' + (issues.length - errors) + ' warnings')
   }
-  process.exitCode = issues.length ? 1 : 0
-} catch (err) {
-  console.error(err.message)
+  if (opts['write-baseline']) return 0
+  return issues.some(i => i.severity === 'error' || opts['fail-on'] === 'warning') ? 1 : 0
+}
+
+try {
+  process.exitCode = run()
+} catch (error) {
+  console.error(error.message)
   process.exitCode = 2
 }

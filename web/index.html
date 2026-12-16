@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Check Arabic JSON translations in your browser. Explore six Arabic plural forms, find broken ICU or i18next placeholders, and review bidi controls.">
+  <title>Mizan · Arabic translation lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%230d3934'/%3E%3Cpath d='M8 28V12l12 12 12-12v16M16 11h8' stroke='%23cef786' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+  <style>/*STYLE*/</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3M7 8l5-5 5 5M4 15v5h16v-5"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v13M7 11l5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.4 7.2M3 4v7h7"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+</svg>
+<header>
+  <nav class="wrap">
+    <div class="brand" dir="ltr">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#103e38"/><path d="M9 28V12l11 11 11-11v16M17 11h6" stroke="#cef786" stroke-width="3.4" fill="none"/></svg>
+      Mizan <span lang="ar">ميزان</span>
+    </div>
+    <div class="actions">
+      <button id="language" lang="ar">العربية</button>
+      <a href="https://github.com/SajjadAhmed31310/mizan-i18n" target="_blank" rel="noopener" dir="ltr">GitHub <svg><use href="#arrow"/></svg></a>
+    </div>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <h1 data-t="title">Arabic translation lab</h1>
+      <p data-t="intro">Paste or drop two JSON catalogs. Review changes as you type.</p>
+    </div>
+    <div class="actions">
+      <select id="format" aria-label="Message format">
+        <option value="icu">ICU MessageFormat</option>
+        <option value="i18next">i18next v4</option>
+        <option value="plain">Plain JSON</option>
+      </select>
+      <button id="reset"><svg><use href="#refresh"/></svg><span data-t="reset">Load example</span></button>
+    </div>
+  </section>
+  <section class="editors">
+    <article class="pane" id="enPane">
+      <div class="bar">
+        <label for="source"><span class="tag">EN</span><span data-t="source">Source</span></label>
+        <button id="openSource"><svg><use href="#upload"/></svg><span data-t="open">Open file</span></button>
+        <input id="sourceFile" type="file" accept=".json,application/json" hidden>
+      </div>
+      <textarea id="source" dir="ltr" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
+    </article>
+    <article class="pane" id="arPane">
+      <div class="bar">
+        <label for="translation"><span class="tag">AR</span><span data-t="translation">Translation</span></label>
+        <button id="openTranslation"><svg><use href="#upload"/></svg><span data-t="open">Open file</span></button>
+        <input id="translationFile" type="file" accept=".json,application/json" hidden>
+      </div>
+      <textarea id="translation" dir="ltr" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
+    </article>
+  </section>
+  <div class="subbar">
+    <span><svg><use href="#shield"/></svg><span data-t="local">Your files stay in this browser.</span></span>
+    <button id="fixed"><svg><use href="#check"/></svg><span data-t="fixed">Show corrected example</span></button>
+    <button id="save" hidden><svg><use href="#download"/></svg><span data-t="save">Save Arabic JSON</span></button>
+  </div>
+  <p id="notice" role="alert" hidden></p>
+  <div class="workspace">
+    <section class="review">
+      <div class="review-head">
+        <h2 data-t="findings">Findings</h2>
+        <div id="status" role="status"></div>
+        <button id="export"><svg><use href="#download"/></svg><span data-t="export">Report</span></button>
+      </div>
+      <div class="filters">
+        <input id="query" type="search" placeholder="Find a key or rule" aria-label="Find a key or rule">
+        <select id="filter" aria-label="Severity">
+          <option value="all" data-t="all">All findings</option>
+          <option value="error" data-t="errors">Errors</option>
+          <option value="warning" data-t="warnings">Warnings</option>
+        </select>
+      </div>
+      <div id="issues"></div>
+      <button id="more" data-t="more" hidden>Show more</button>
+    </section>
+    <aside>
+      <section id="preview">
+        <div class="preview-title">
+          <h2 data-t="preview">Plural explorer</h2>
+          <span class="arabesque" lang="ar" aria-hidden="true">ع</span>
+        </div>
+        <select dir="ltr" id="group" aria-label="Plural key"></select>
+        <div id="counts" dir="ltr"></div>
+        <div class="sample">
+          <div class="sample-head"><strong dir="ltr" id="category"></strong><span id="branch"></span></div>
+          <p dir="rtl" lang="ar" id="phrase"></p>
+        </div>
+        <p id="sampleNote"></p>
+      </section>
+      <details class="help">
+        <summary data-t="use">Run in your project</summary>
+        <p data-t="run">From a checkout with dependencies installed, run</p>
+        <code dir="ltr" id="command"></code>
+        <a href="https://github.com/SajjadAhmed31310/mizan-i18n#quick-start" target="_blank" rel="noopener"><span data-t="docs">Read the guide</span><svg><use href="#arrow"/></svg></a>
+      </details>
+    </aside>
+  </div>
+</main>
+<footer class="wrap">
+  <span dir="ltr">Mizan · v<!--VERSION--> · MIT</span>
+  <a id="offline" download="mizan.html" href="./index.html"><svg><use href="#download"/></svg><span data-t="offline">Download offline lab</span></a>
+  <details><summary data-t="licenses">Licenses</summary><pre dir="ltr"><!--LICENSES--></pre></details>
+</footer>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

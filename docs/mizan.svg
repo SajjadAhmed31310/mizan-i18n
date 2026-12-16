@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 296" width="1080" height="296" role="img" aria-label="Arabic plural branches. Three messages lose the sender in the few branch.">
+<rect width="1080" height="296" rx="22" fill="#123531"/>
+<g font-family="DejaVu Sans,Arial,sans-serif">
+<g transform="translate(38 32)">
+<rect width="45" height="45" rx="11" fill="#d6fc93"/>
+<path d="M10 32V13l12.5 12L35 13v19M19 12h7" fill="none" stroke="#133932" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="99" y="65" fill="white" font-size="32" font-weight="700">Mizan</text>
+<text x="38" y="131" fill="white" font-size="32" font-weight="600">One key. Six forms.</text>
+<text x="38" y="169" fill="#c2dbd3" font-size="19">Check the sender at each count.</text>
+<g font-size="18" text-anchor="middle" font-weight="600">
+<path d="M40 210h50v43H40z M103 210h50v43h-50z M166 210h50v43h-50z M292 210h50v43h-50z M355 210h50v43h-50z" stroke="#567e72" fill="none"/>
+<rect x="229" y="210" width="50" height="43" rx="6" fill="#d6fc93"/>
+<text y="238" fill="#eef8ed"><tspan x="65">0</tspan><tspan x="128">1</tspan><tspan x="191">2</tspan><tspan x="254" fill="#123531">3</tspan><tspan x="317">11</tspan><tspan x="380">100</tspan></text>
+</g>
+<rect x="481" y="29" width="569" height="238" rx="17" fill="#f5f8f2"/>
+<text x="509" y="68" font-family="DejaVu Sans Mono,monospace" font-size="17" fill="#23544a">/inbox  ›  n  ›  few</text>
+<path d="M509 85H1022M509 165H1022" stroke="#c9d9d2"/>
+<text x="510" y="131" fill="#ad4129" font-size="17" font-weight="600">Missing {name}</text>
+<text x="510" y="218" fill="#126149" font-size="17" font-weight="600">With sender</text>
+<g fill="#143632" font-size="29" font-family="Tahoma,DejaVu Sans,Arial,sans-serif" direction="rtl">
+<text x="1014" y="134">٣ رسائل</text>
+<text x="1014" y="221">٣ رسائل من سارة</text>
+</g>
+</g>
+</svg>

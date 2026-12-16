@@ -1,53 +1,112 @@
-import {compareICU} from './icu.js'
-const forms = ['zero','one','two','few','many','other']
-const object = v => v !== null && typeof v === 'object' && !Array.isArray(v)
-const pathOf = (p,k) => p + '/' + k.replaceAll('~','~0').replaceAll('/','~1')
-const tokens = s => (s.match(/\{\{[\w.]+\}\}|\{[\w.]+\}|%(?:\d+\$)?[sdif]/g) ?? []).sort()
-const plural = v => Object.hasOwn(v,'one') && Object.hasOwn(v,'other') &&
-  Object.keys(v).every(k => forms.includes(k) && typeof v[k] === 'string')
+import { compareICU } from './icu.js'
+import { object, pointer, readCatalog } from './catalog.js'
+import { forms, pluralObject, suffixGroups } from './plural.js'
+import { compareTokens } from './tokens.js'
 
-function balanced(text) {
+export const formats = ['plain', 'icu', 'i18next']
+const warnings = new Set(['extra', 'icu-extra-case', 'icu-plural-fallback', 'bidi-override'])
+
+// Strict editorial pairing: embeddings should be closed explicitly inside isolates.
+function unpaired(text) {
   const stack = []
-  for (const c of text) {
-    if ('\u2066\u2067\u2068'.includes(c)) stack.push('isolate')
-    if ('\u202a\u202b\u202d\u202e'.includes(c)) stack.push('embed')
-    if (c === '\u202c' && stack.pop() !== 'embed') return false
-    if (c === '\u2069' && stack.pop() !== 'isolate') return false
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if ('\u2066\u2067\u2068'.includes(c)) stack.push({ close: '\u2069', i })
+    if ('\u202a\u202b\u202d\u202e'.includes(c)) stack.push({ close: '\u202c', i })
+    if ((c === '\u202c' || c === '\u2069') && stack.pop()?.close !== c) return i
   }
-  return stack.length === 0
+  return stack[0]?.i
 }
 
-/** Compare an English catalog with its Arabic translation. Paths use JSON Pointer. */
-export function audit(source, target, {icu = false} = {}) {
+function run(source, target, options, catalogs) {
+  const format = options.format ?? (options.icu ? 'icu' : 'plain')
+  if (!formats.includes(format)) throw new TypeError('Unknown format: ' + format)
   if (!object(source) || !object(target)) throw new TypeError('Expected two JSON objects')
-  const issues = []
-  function report(path, code, details = {}) {
-    issues.push({path, code, ...details})
+  const issues = catalogs ? [...catalogs.source.duplicates, ...catalogs.translation.duplicates] : []
+
+  function report(path, code, details = {}, character) {
+    const issue = { path, code, severity: warnings.has(code) ? 'warning' : 'error', ...details }
+    if (catalogs) {
+      const side = details.side ?? 'translation'
+      issue.location = catalogs[side].locate(path, character)
+      if (code === 'missing') issue.sourceLocation = catalogs.source.locate(path)
+    }
+    issues.push(issue)
   }
-  function visit(a,b,p) {
+
+  function visit(a, b, path, implicitCount = false) {
     if (typeof a === 'string') {
-      if (typeof b !== 'string') return report(p,'expected-string')
-      if (a.trim() && !b.trim()) report(p,'empty')
-      if (icu) compareICU(a,b,(code,info) => report(p,code,info))
-      const expected = tokens(a), actual = tokens(b)
-      if (!icu && expected.join('|') !== actual.join('|')) report(p,'placeholder',{expected,actual})
-      if (!balanced(b)) report(p,'bidi-pair')
-      if (/[\u202d\u202e]/.test(b)) report(p,'bidi-override')
+      if (typeof b !== 'string') return report(path, 'expected-string')
+      if (a.trim() && !b.trim()) report(path, 'empty')
+      if (format === 'icu') {
+        compareICU(a, b, (code, info, offset) => report(path, code, info, offset))
+      } else {
+        const diff = compareTokens(a, b, implicitCount)
+        if (diff) report(path, 'placeholder', diff)
+      }
+      const index = unpaired(b)
+      if (index !== undefined) report(path, 'bidi-pair', {}, index)
+      const override = b.search(/[\u202d\u202e]/)
+      if (override >= 0) report(path, 'bidi-override', {}, override)
       return
     }
-    if (!object(a)) throw new TypeError('Unsupported source value at ' + p)
-    if (!object(b)) return report(p,'expected-object')
-    const isPlural = plural(a)
-    const keys = isPlural ? forms : Object.keys(a)
-    for (const k of keys) {
-      const path = pathOf(p,k)
-      if (!Object.hasOwn(b,k)) report(path,isPlural ? 'missing-plural' : 'missing')
-      else visit(Object.hasOwn(a,k) ? a[k] : a.other,b[k],path)
+    if (Array.isArray(a)) {
+      if (!Array.isArray(b)) return report(path, 'expected-array')
+      for (let i = 0; i < Math.max(a.length, b.length); i++) {
+        const item = pointer(path, i)
+        if (i >= a.length) report(item, 'extra')
+        else if (i >= b.length) report(item, 'missing')
+        else visit(a[i], b[i], item)
+      }
+      return
     }
-    for (const k of Object.keys(b)) {
-      if (isPlural ? !forms.includes(k) : !Object.hasOwn(a,k)) report(pathOf(p,k),'extra')
+    if (!object(a)) throw new TypeError('Unsupported source value at ' + path)
+    if (!object(b)) return report(path, 'expected-object')
+
+    const used = new Set(), consumed = new Set()
+    function family(stem, required) {
+      for (const category of forms) consumed.add(stem + category)
+      for (const category of required) {
+        const key = stem + category
+        const child = pointer(path, key)
+        used.add(key)
+        if (!Object.hasOwn(b, key)) {
+          report(child, 'missing-plural', { category })
+          continue
+        }
+        const value = Object.hasOwn(a, key) ? a[key] : a[stem + 'other']
+        visit(value, b[key], child, format === 'i18next' && ['zero','one','two'].includes(category))
+      }
+    }
+    if (pluralObject(a)) family('', forms)
+    if (format === 'i18next') {
+      for (const [stem, required] of suffixGroups(a)) family(stem, required)
+    }
+    for (const key of Object.keys(a)) {
+      if (consumed.has(key)) continue
+      used.add(key)
+      const child = pointer(path, key)
+      if (!Object.hasOwn(b, key)) report(child, 'missing')
+      else visit(a[key], b[key], child)
+    }
+    for (const key of Object.keys(b)) {
+      if (!used.has(key)) report(pointer(path, key), 'extra')
     }
   }
-  visit(source,target,'')
+  visit(source, target, '')
   return issues
+}
+
+/** Compare parsed catalogs. For duplicate keys and file positions use inspect(). */
+export function audit(source, target, options = {}) {
+  return run(source, target, options)
+}
+
+/** Compare strict JSON texts. Line and column are one-based, offsets are UTF-16. */
+export function inspect(source, translation, options = {}) {
+  const catalogs = {
+    source: readCatalog(source, 'source'),
+    translation: readCatalog(translation, 'translation')
+  }
+  return run(catalogs.source.value, catalogs.translation.value, options, catalogs)
 }

@@ -1,0 +1,46 @@
+name: Mizan Arabic translation check
+description: Compare English and Arabic JSON files and annotate localization issues in your pull request.
+branding:
+  icon: globe
+  color: green
+inputs:
+  source:
+    description: Path to the English JSON catalog
+    required: true
+  translation:
+    description: Path to the Arabic JSON catalog
+    required: true
+  format:
+    description: plain, i18next or icu
+    default: plain
+  fail-on:
+    description: Fail on error or warning
+    default: warning
+  baseline:
+    description: Optional Mizan baseline file
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Set up Node
+      uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      with:
+        node-version: '24'
+        package-manager-cache: false
+    - name: Install the pinned checker
+      shell: bash
+      run: npm ci --prefix "$GITHUB_ACTION_PATH" --omit=dev --ignore-scripts --no-audit --no-fund
+    - name: Review Arabic translations
+      shell: bash
+      env:
+        MIZAN_SOURCE: ${{ inputs.source }}
+        MIZAN_TARGET: ${{ inputs.translation }}
+        MIZAN_FORMAT: ${{ inputs.format }}
+        MIZAN_LEVEL: ${{ inputs.fail-on }}
+        MIZAN_BASELINE: ${{ inputs.baseline }}
+      run: |
+        options=(--github --format "$MIZAN_FORMAT" --fail-on "$MIZAN_LEVEL")
+        if [[ -n "$MIZAN_BASELINE" ]]; then
+          options+=(--baseline "$MIZAN_BASELINE")
+        fi
+        node "$GITHUB_ACTION_PATH/cli.js" "${options[@]}" -- "$MIZAN_SOURCE" "$MIZAN_TARGET"

@@ -1,3 +1,6 @@
 node_modules/
 coverage/
 report.html
+_site/
+*.tgz
+*.tsbuildinfo
