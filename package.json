@@ -1,0 +1,1 @@
+{"name":"@sajjadahmed31310/mizan-i18n","version":"0.2.0","type":"module","license":"MIT","exports":"./audit.js","bin":{"mizan":"./cli.js"},"scripts":{"test":"node --test"},"engines":{"node":">=20"},"dependencies":{"@formatjs/icu-messageformat-parser":"3.5.23"}}

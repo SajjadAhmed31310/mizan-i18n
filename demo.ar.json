@@ -1,0 +1,6 @@
+{
+  "inbox": "{n, plural, one {رسالة من {name}} two {رسالتان من {name}} few {# رسائل} other {# رسالة من {name}}}",
+  "profile": "{role, select, other {عضو}}",
+  "delivery": "التوصيل {day, date",
+  "total": "المجموع {price}"
+}

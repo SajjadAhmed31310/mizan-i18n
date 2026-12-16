@@ -1,0 +1,6 @@
+{
+  "inbox": "{n, plural, one {One message from {name}} other {# messages from {name}}}",
+  "profile": "{role, select, admin {Administrator} other {Member}}",
+  "delivery": "Arrives {day, date, short}",
+  "total": "Total {price, number}"
+}
